@@ -1,0 +1,544 @@
+{
+  "description": "Single-skill 3-class deep classifiers trained separately for concentration, clarity, and equanimity.",
+  "input_shape": {
+    "sequence_per_session": [
+      6,
+      512
+    ],
+    "feature_vector_per_session": 74,
+    "sequence_channels": [
+      "accel_x",
+      "accel_y",
+      "accel_z",
+      "gyro_x",
+      "gyro_y",
+      "gyro_z"
+    ]
+  },
+  "feature_names": [
+    "accel_duration_ms",
+    "accel_mag_mean",
+    "accel_mag_range",
+    "accel_mag_std",
+    "accel_samples",
+    "accel_x_absmean",
+    "accel_x_max",
+    "accel_x_mean",
+    "accel_x_median",
+    "accel_x_min",
+    "accel_x_q25",
+    "accel_x_q75",
+    "accel_x_range",
+    "accel_x_rms",
+    "accel_x_std",
+    "accel_y_absmean",
+    "accel_y_max",
+    "accel_y_mean",
+    "accel_y_median",
+    "accel_y_min",
+    "accel_y_q25",
+    "accel_y_q75",
+    "accel_y_range",
+    "accel_y_rms",
+    "accel_y_std",
+    "accel_z_absmean",
+    "accel_z_max",
+    "accel_z_mean",
+    "accel_z_median",
+    "accel_z_min",
+    "accel_z_q25",
+    "accel_z_q75",
+    "accel_z_range",
+    "accel_z_rms",
+    "accel_z_std",
+    "gyro_duration_ms",
+    "gyro_mag_mean",
+    "gyro_mag_range",
+    "gyro_mag_std",
+    "gyro_samples",
+    "gyro_x_absmean",
+    "gyro_x_max",
+    "gyro_x_mean",
+    "gyro_x_median",
+    "gyro_x_min",
+    "gyro_x_q25",
+    "gyro_x_q75",
+    "gyro_x_range",
+    "gyro_x_rms",
+    "gyro_x_std",
+    "gyro_y_absmean",
+    "gyro_y_max",
+    "gyro_y_mean",
+    "gyro_y_median",
+    "gyro_y_min",
+    "gyro_y_q25",
+    "gyro_y_q75",
+    "gyro_y_range",
+    "gyro_y_rms",
+    "gyro_y_std",
+    "gyro_z_absmean",
+    "gyro_z_max",
+    "gyro_z_mean",
+    "gyro_z_median",
+    "gyro_z_min",
+    "gyro_z_q25",
+    "gyro_z_q75",
+    "gyro_z_range",
+    "gyro_z_rms",
+    "gyro_z_std",
+    "pre_clarity",
+    "pre_concentration",
+    "pre_equanimity",
+    "session_time_seconds"
+  ],
+  "training_tricks": {
+    "loss": "focal",
+    "class_weights": "inverse-frequency class weights for the current skill",
+    "weighted_sampler": true,
+    "sequence_normalization": "train-only channel z-score",
+    "feature_normalization": "median imputation plus train-only standard scaling",
+    "augmentation": true,
+    "label_smoothing": 0.03,
+    "gradient_clipping": 3.0,
+    "early_stopping": "patience=12 on validation macro-F1"
+  },
+  "splits": {
+    "train": {
+      "sessions": 786,
+      "users": 62
+    },
+    "val": {
+      "sessions": 102,
+      "users": 8
+    },
+    "test": {
+      "sessions": 138,
+      "users": 13
+    }
+  },
+  "skills": {
+    "concentration": {
+      "best_model": "hybrid_cnn_feature",
+      "best_macro_f1": 0.5511700943035112,
+      "results": [
+        {
+          "model": "tcn",
+          "loss": "focal",
+          "macro_f1": 0.24515424515424514,
+          "accuracy": 0.30434782608695654,
+          "confusion_matrix": [
+            [
+              10,
+              1,
+              33
+            ],
+            [
+              11,
+              0,
+              49
+            ],
+            [
+              1,
+              1,
+              32
+            ]
+          ],
+          "best_validation_macro_f1": 0.2544980443285528,
+          "epochs_ran": 13,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/concentration/tcn_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/concentration/tcn_history.json"
+        },
+        {
+          "model": "bigru_attention",
+          "loss": "focal",
+          "macro_f1": 0.17684923771880293,
+          "accuracy": 0.2536231884057971,
+          "confusion_matrix": [
+            [
+              4,
+              0,
+              40
+            ],
+            [
+              4,
+              0,
+              56
+            ],
+            [
+              3,
+              0,
+              31
+            ]
+          ],
+          "best_validation_macro_f1": 0.2272727272727273,
+          "epochs_ran": 22,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/concentration/bigru_attention_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/concentration/bigru_attention_history.json"
+        },
+        {
+          "model": "transformer_encoder",
+          "loss": "focal",
+          "macro_f1": 0.1537503890445067,
+          "accuracy": 0.2246376811594203,
+          "confusion_matrix": [
+            [
+              3,
+              0,
+              41
+            ],
+            [
+              10,
+              0,
+              50
+            ],
+            [
+              6,
+              0,
+              28
+            ]
+          ],
+          "best_validation_macro_f1": 0.2233256939139292,
+          "epochs_ran": 20,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/concentration/transformer_encoder_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/concentration/transformer_encoder_history.json"
+        },
+        {
+          "model": "feature_mlp",
+          "loss": "focal",
+          "macro_f1": 0.4496110530593289,
+          "accuracy": 0.4782608695652174,
+          "confusion_matrix": [
+            [
+              34,
+              4,
+              6
+            ],
+            [
+              30,
+              7,
+              23
+            ],
+            [
+              8,
+              1,
+              25
+            ]
+          ],
+          "best_validation_macro_f1": 0.3513300425065131,
+          "epochs_ran": 27,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/concentration/feature_mlp_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/concentration/feature_mlp_history.json"
+        },
+        {
+          "model": "hybrid_cnn_feature",
+          "loss": "focal",
+          "macro_f1": 0.5511700943035112,
+          "accuracy": 0.5507246376811594,
+          "confusion_matrix": [
+            [
+              29,
+              8,
+              7
+            ],
+            [
+              16,
+              26,
+              18
+            ],
+            [
+              4,
+              9,
+              21
+            ]
+          ],
+          "best_validation_macro_f1": 0.4737520128824477,
+          "epochs_ran": 23,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/concentration/hybrid_cnn_feature_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/concentration/hybrid_cnn_feature_history.json"
+        }
+      ]
+    },
+    "clarity": {
+      "best_model": "hybrid_cnn_feature",
+      "best_macro_f1": 0.6139775336125056,
+      "results": [
+        {
+          "model": "tcn",
+          "loss": "focal",
+          "macro_f1": 0.23296296296296296,
+          "accuracy": 0.2463768115942029,
+          "confusion_matrix": [
+            [
+              19,
+              6,
+              11
+            ],
+            [
+              35,
+              6,
+              16
+            ],
+            [
+              30,
+              6,
+              9
+            ]
+          ],
+          "best_validation_macro_f1": 0.259047619047619,
+          "epochs_ran": 13,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/clarity/tcn_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/clarity/tcn_history.json"
+        },
+        {
+          "model": "bigru_attention",
+          "loss": "focal",
+          "macro_f1": 0.167200764603362,
+          "accuracy": 0.2028985507246377,
+          "confusion_matrix": [
+            [
+              18,
+              0,
+              18
+            ],
+            [
+              32,
+              0,
+              25
+            ],
+            [
+              35,
+              0,
+              10
+            ]
+          ],
+          "best_validation_macro_f1": 0.2011183261183261,
+          "epochs_ran": 19,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/clarity/bigru_attention_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/clarity/bigru_attention_history.json"
+        },
+        {
+          "model": "transformer_encoder",
+          "loss": "focal",
+          "macro_f1": 0.2996632996632997,
+          "accuracy": 0.34782608695652173,
+          "confusion_matrix": [
+            [
+              20,
+              0,
+              16
+            ],
+            [
+              47,
+              0,
+              10
+            ],
+            [
+              17,
+              0,
+              28
+            ]
+          ],
+          "best_validation_macro_f1": 0.2275200458190149,
+          "epochs_ran": 13,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/clarity/transformer_encoder_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/clarity/transformer_encoder_history.json"
+        },
+        {
+          "model": "feature_mlp",
+          "loss": "focal",
+          "macro_f1": 0.48612969405048617,
+          "accuracy": 0.5072463768115942,
+          "confusion_matrix": [
+            [
+              26,
+              4,
+              6
+            ],
+            [
+              31,
+              10,
+              16
+            ],
+            [
+              8,
+              3,
+              34
+            ]
+          ],
+          "best_validation_macro_f1": 0.46296246054785356,
+          "epochs_ran": 43,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/clarity/feature_mlp_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/clarity/feature_mlp_history.json"
+        },
+        {
+          "model": "hybrid_cnn_feature",
+          "loss": "focal",
+          "macro_f1": 0.6139775336125056,
+          "accuracy": 0.6159420289855072,
+          "confusion_matrix": [
+            [
+              21,
+              11,
+              4
+            ],
+            [
+              16,
+              34,
+              7
+            ],
+            [
+              6,
+              9,
+              30
+            ]
+          ],
+          "best_validation_macro_f1": 0.4737900786448881,
+          "epochs_ran": 38,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/clarity/hybrid_cnn_feature_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/clarity/hybrid_cnn_feature_history.json"
+        }
+      ]
+    },
+    "equanimity": {
+      "best_model": "feature_mlp",
+      "best_macro_f1": 0.5660513177754557,
+      "results": [
+        {
+          "model": "tcn",
+          "loss": "focal",
+          "macro_f1": 0.1752531185321922,
+          "accuracy": 0.21014492753623187,
+          "confusion_matrix": [
+            [
+              12,
+              0,
+              23
+            ],
+            [
+              25,
+              0,
+              32
+            ],
+            [
+              29,
+              0,
+              17
+            ]
+          ],
+          "best_validation_macro_f1": 0.2544132917964694,
+          "epochs_ran": 15,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/equanimity/tcn_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/equanimity/tcn_history.json"
+        },
+        {
+          "model": "bigru_attention",
+          "loss": "focal",
+          "macro_f1": 0.1826826826826827,
+          "accuracy": 0.21739130434782608,
+          "confusion_matrix": [
+            [
+              15,
+              0,
+              20
+            ],
+            [
+              30,
+              0,
+              27
+            ],
+            [
+              31,
+              0,
+              15
+            ]
+          ],
+          "best_validation_macro_f1": 0.31394904987137995,
+          "epochs_ran": 34,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/equanimity/bigru_attention_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/equanimity/bigru_attention_history.json"
+        },
+        {
+          "model": "transformer_encoder",
+          "loss": "focal",
+          "macro_f1": 0.290105183814712,
+          "accuracy": 0.2898550724637681,
+          "confusion_matrix": [
+            [
+              14,
+              7,
+              14
+            ],
+            [
+              23,
+              13,
+              21
+            ],
+            [
+              18,
+              15,
+              13
+            ]
+          ],
+          "best_validation_macro_f1": 0.3604134366925065,
+          "epochs_ran": 47,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/equanimity/transformer_encoder_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/equanimity/transformer_encoder_history.json"
+        },
+        {
+          "model": "feature_mlp",
+          "loss": "focal",
+          "macro_f1": 0.5660513177754557,
+          "accuracy": 0.572463768115942,
+          "confusion_matrix": [
+            [
+              23,
+              6,
+              6
+            ],
+            [
+              26,
+              20,
+              11
+            ],
+            [
+              6,
+              4,
+              36
+            ]
+          ],
+          "best_validation_macro_f1": 0.5308198228181112,
+          "epochs_ran": 18,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/equanimity/feature_mlp_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/equanimity/feature_mlp_history.json"
+        },
+        {
+          "model": "hybrid_cnn_feature",
+          "loss": "focal",
+          "macro_f1": 0.518568894145476,
+          "accuracy": 0.5217391304347826,
+          "confusion_matrix": [
+            [
+              23,
+              7,
+              5
+            ],
+            [
+              28,
+              17,
+              12
+            ],
+            [
+              6,
+              8,
+              32
+            ]
+          ],
+          "best_validation_macro_f1": 0.5556204862451072,
+          "epochs_ran": 24,
+          "checkpoint": "artifacts/single_skill_deep_models_focal/equanimity/hybrid_cnn_feature_best.pt",
+          "history": "artifacts/single_skill_deep_models_focal/equanimity/hybrid_cnn_feature_history.json"
+        }
+      ]
+    }
+  }
+}

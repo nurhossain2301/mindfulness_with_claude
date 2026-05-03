@@ -1,0 +1,381 @@
+{
+  "n_sessions": 1026,
+  "n_users": 83,
+  "split_csv": "artifacts/user_session_split.csv",
+  "feature_names": [
+    "accel_duration_ms",
+    "accel_mag_mean",
+    "accel_mag_range",
+    "accel_mag_std",
+    "accel_samples",
+    "accel_x_absmean",
+    "accel_x_max",
+    "accel_x_mean",
+    "accel_x_median",
+    "accel_x_min",
+    "accel_x_q25",
+    "accel_x_q75",
+    "accel_x_range",
+    "accel_x_rms",
+    "accel_x_std",
+    "accel_y_absmean",
+    "accel_y_max",
+    "accel_y_mean",
+    "accel_y_median",
+    "accel_y_min",
+    "accel_y_q25",
+    "accel_y_q75",
+    "accel_y_range",
+    "accel_y_rms",
+    "accel_y_std",
+    "accel_z_absmean",
+    "accel_z_max",
+    "accel_z_mean",
+    "accel_z_median",
+    "accel_z_min",
+    "accel_z_q25",
+    "accel_z_q75",
+    "accel_z_range",
+    "accel_z_rms",
+    "accel_z_std",
+    "gyro_duration_ms",
+    "gyro_mag_mean",
+    "gyro_mag_range",
+    "gyro_mag_std",
+    "gyro_samples",
+    "gyro_x_absmean",
+    "gyro_x_max",
+    "gyro_x_mean",
+    "gyro_x_median",
+    "gyro_x_min",
+    "gyro_x_q25",
+    "gyro_x_q75",
+    "gyro_x_range",
+    "gyro_x_rms",
+    "gyro_x_std",
+    "gyro_y_absmean",
+    "gyro_y_max",
+    "gyro_y_mean",
+    "gyro_y_median",
+    "gyro_y_min",
+    "gyro_y_q25",
+    "gyro_y_q75",
+    "gyro_y_range",
+    "gyro_y_rms",
+    "gyro_y_std",
+    "gyro_z_absmean",
+    "gyro_z_max",
+    "gyro_z_mean",
+    "gyro_z_median",
+    "gyro_z_min",
+    "gyro_z_q25",
+    "gyro_z_q75",
+    "gyro_z_range",
+    "gyro_z_rms",
+    "gyro_z_std",
+    "pre_clarity",
+    "pre_concentration",
+    "pre_equanimity",
+    "session_time_seconds"
+  ],
+  "splits": {
+    "train": {
+      "sessions": 786,
+      "users": 62
+    },
+    "val": {
+      "sessions": 102,
+      "users": 8
+    },
+    "test": {
+      "sessions": 138,
+      "users": 13
+    }
+  },
+  "label_mapping": {
+    "low": "scores 0-3",
+    "medium": "score 4",
+    "high": "score 5"
+  },
+  "results": [
+    {
+      "concentration": {
+        "macro_f1": 0.2798276163669036,
+        "accuracy": 0.3188405797101449,
+        "confusion_matrix": [
+          [
+            6,
+            19,
+            19
+          ],
+          [
+            4,
+            31,
+            25
+          ],
+          [
+            0,
+            27,
+            7
+          ]
+        ]
+      },
+      "clarity": {
+        "macro_f1": 0.2937732461203027,
+        "accuracy": 0.30434782608695654,
+        "confusion_matrix": [
+          [
+            6,
+            11,
+            19
+          ],
+          [
+            6,
+            19,
+            32
+          ],
+          [
+            0,
+            28,
+            17
+          ]
+        ]
+      },
+      "equanimity": {
+        "macro_f1": 0.2626379846147822,
+        "accuracy": 0.30434782608695654,
+        "confusion_matrix": [
+          [
+            4,
+            16,
+            15
+          ],
+          [
+            2,
+            30,
+            25
+          ],
+          [
+            2,
+            36,
+            8
+          ]
+        ]
+      },
+      "overall_macro_f1_mean": 0.2787462823673295,
+      "overall_accuracy_mean": 0.30917874396135264,
+      "model": "deep_cnn",
+      "best_validation_macro_f1_mean": 0.3808489449284121,
+      "epochs_ran": 23
+    },
+    {
+      "concentration": {
+        "macro_f1": 0.49990097048920573,
+        "accuracy": 0.5289855072463768,
+        "confusion_matrix": [
+          [
+            12,
+            32,
+            0
+          ],
+          [
+            8,
+            46,
+            6
+          ],
+          [
+            4,
+            15,
+            15
+          ]
+        ]
+      },
+      "clarity": {
+        "macro_f1": 0.4902402402402402,
+        "accuracy": 0.6086956521739131,
+        "confusion_matrix": [
+          [
+            1,
+            34,
+            1
+          ],
+          [
+            0,
+            53,
+            4
+          ],
+          [
+            0,
+            15,
+            30
+          ]
+        ]
+      },
+      "equanimity": {
+        "macro_f1": 0.6115002744100185,
+        "accuracy": 0.6376811594202898,
+        "confusion_matrix": [
+          [
+            13,
+            19,
+            3
+          ],
+          [
+            8,
+            44,
+            5
+          ],
+          [
+            4,
+            11,
+            31
+          ]
+        ]
+      },
+      "overall_macro_f1_mean": 0.5338804950464882,
+      "overall_accuracy_mean": 0.5917874396135266,
+      "model": "extra_trees",
+      "validation_macro_f1_mean": 0.520779249151039
+    },
+    {
+      "concentration": {
+        "macro_f1": 0.49773236136091414,
+        "accuracy": 0.5507246376811594,
+        "confusion_matrix": [
+          [
+            11,
+            31,
+            2
+          ],
+          [
+            4,
+            52,
+            4
+          ],
+          [
+            2,
+            19,
+            13
+          ]
+        ]
+      },
+      "clarity": {
+        "macro_f1": 0.5188404042849362,
+        "accuracy": 0.6159420289855072,
+        "confusion_matrix": [
+          [
+            3,
+            31,
+            2
+          ],
+          [
+            0,
+            52,
+            5
+          ],
+          [
+            0,
+            15,
+            30
+          ]
+        ]
+      },
+      "equanimity": {
+        "macro_f1": 0.5427899554883682,
+        "accuracy": 0.5942028985507246,
+        "confusion_matrix": [
+          [
+            8,
+            23,
+            4
+          ],
+          [
+            4,
+            48,
+            5
+          ],
+          [
+            1,
+            19,
+            26
+          ]
+        ]
+      },
+      "overall_macro_f1_mean": 0.5197875737114062,
+      "overall_accuracy_mean": 0.5869565217391304,
+      "model": "random_forest",
+      "validation_macro_f1_mean": 0.46450435104175164
+    },
+    {
+      "concentration": {
+        "macro_f1": 0.5540628330340588,
+        "accuracy": 0.5579710144927537,
+        "confusion_matrix": [
+          [
+            24,
+            14,
+            6
+          ],
+          [
+            13,
+            34,
+            13
+          ],
+          [
+            5,
+            10,
+            19
+          ]
+        ]
+      },
+      "clarity": {
+        "macro_f1": 0.5957808493019761,
+        "accuracy": 0.6014492753623188,
+        "confusion_matrix": [
+          [
+            17,
+            16,
+            3
+          ],
+          [
+            15,
+            34,
+            8
+          ],
+          [
+            3,
+            10,
+            32
+          ]
+        ]
+      },
+      "equanimity": {
+        "macro_f1": 0.5918117389337834,
+        "accuracy": 0.5942028985507246,
+        "confusion_matrix": [
+          [
+            19,
+            14,
+            2
+          ],
+          [
+            19,
+            29,
+            9
+          ],
+          [
+            6,
+            6,
+            34
+          ]
+        ]
+      },
+      "overall_macro_f1_mean": 0.5805518070899395,
+      "overall_accuracy_mean": 0.5845410628019324,
+      "model": "logistic_regression",
+      "validation_macro_f1_mean": 0.4981939300725518
+    }
+  ],
+  "best_model": "logistic_regression",
+  "best_test_macro_f1_mean": 0.5805518070899395
+}

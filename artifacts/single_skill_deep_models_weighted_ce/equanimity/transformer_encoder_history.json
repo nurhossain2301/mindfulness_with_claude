@@ -1,0 +1,92 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 1.1116598347064497,
+    "validation_macro_f1": 0.2178932178932179
+  },
+  {
+    "epoch": 2,
+    "train_loss": 1.06003494875425,
+    "validation_macro_f1": 0.17529239766081872
+  },
+  {
+    "epoch": 3,
+    "train_loss": 1.0760509003209704,
+    "validation_macro_f1": 0.18414322250639384
+  },
+  {
+    "epoch": 4,
+    "train_loss": 1.0569563057586437,
+    "validation_macro_f1": 0.18266029816181792
+  },
+  {
+    "epoch": 5,
+    "train_loss": 1.0385903778270305,
+    "validation_macro_f1": 0.1656840513983371
+  },
+  {
+    "epoch": 6,
+    "train_loss": 1.0634172781733155,
+    "validation_macro_f1": 0.23060528559249785
+  },
+  {
+    "epoch": 7,
+    "train_loss": 1.0610848628837644,
+    "validation_macro_f1": 0.15258899676375404
+  },
+  {
+    "epoch": 8,
+    "train_loss": 1.0330681354944942,
+    "validation_macro_f1": 0.15638279789223186
+  },
+  {
+    "epoch": 9,
+    "train_loss": 1.0527748644503625,
+    "validation_macro_f1": 0.16005101227482862
+  },
+  {
+    "epoch": 10,
+    "train_loss": 1.053531170801352,
+    "validation_macro_f1": 0.1897524967433782
+  },
+  {
+    "epoch": 11,
+    "train_loss": 1.0489963098943385,
+    "validation_macro_f1": 0.2023009113999701
+  },
+  {
+    "epoch": 12,
+    "train_loss": 1.0104266147273795,
+    "validation_macro_f1": 0.17928949357520785
+  },
+  {
+    "epoch": 13,
+    "train_loss": 1.0273265627807637,
+    "validation_macro_f1": 0.1572263993316625
+  },
+  {
+    "epoch": 14,
+    "train_loss": 1.0083523882557721,
+    "validation_macro_f1": 0.23060528559249785
+  },
+  {
+    "epoch": 15,
+    "train_loss": 1.0109363305963026,
+    "validation_macro_f1": 0.20875420875420878
+  },
+  {
+    "epoch": 16,
+    "train_loss": 1.01277195982654,
+    "validation_macro_f1": 0.20875420875420878
+  },
+  {
+    "epoch": 17,
+    "train_loss": 1.0225823322931926,
+    "validation_macro_f1": 0.2089191232048375
+  },
+  {
+    "epoch": 18,
+    "train_loss": 0.9949182560122347,
+    "validation_macro_f1": 0.20870658494420868
+  }
+]

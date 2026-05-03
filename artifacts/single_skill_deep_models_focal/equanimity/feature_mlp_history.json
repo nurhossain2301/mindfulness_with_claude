@@ -1,0 +1,92 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.500188522818131,
+    "validation_macro_f1": 0.31515717398070336
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.3216128224938274,
+    "validation_macro_f1": 0.41970380412799635
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.2843366796127106,
+    "validation_macro_f1": 0.4222268173881077
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.2556826500340576,
+    "validation_macro_f1": 0.39204361529942927
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.24230027767538115,
+    "validation_macro_f1": 0.4244692060481534
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.25115345090476004,
+    "validation_macro_f1": 0.5308198228181112
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.22438260382065034,
+    "validation_macro_f1": 0.47265161738845946
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.25587274244116764,
+    "validation_macro_f1": 0.487187730225705
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.2042462572872487,
+    "validation_macro_f1": 0.4737088622417171
+  },
+  {
+    "epoch": 10,
+    "train_loss": 0.1974511065404227,
+    "validation_macro_f1": 0.4487555455297391
+  },
+  {
+    "epoch": 11,
+    "train_loss": 0.22031390708669754,
+    "validation_macro_f1": 0.49302584843535296
+  },
+  {
+    "epoch": 12,
+    "train_loss": 0.24024256889450035,
+    "validation_macro_f1": 0.43893127900537593
+  },
+  {
+    "epoch": 13,
+    "train_loss": 0.21448053446131504,
+    "validation_macro_f1": 0.4566713264989127
+  },
+  {
+    "epoch": 14,
+    "train_loss": 0.19757818766222654,
+    "validation_macro_f1": 0.4851861808287919
+  },
+  {
+    "epoch": 15,
+    "train_loss": 0.20511297180149088,
+    "validation_macro_f1": 0.47567360820372867
+  },
+  {
+    "epoch": 16,
+    "train_loss": 0.23351037953494463,
+    "validation_macro_f1": 0.42832167832167833
+  },
+  {
+    "epoch": 17,
+    "train_loss": 0.20519746197316482,
+    "validation_macro_f1": 0.4387419880998875
+  },
+  {
+    "epoch": 18,
+    "train_loss": 0.18644092419675287,
+    "validation_macro_f1": 0.4471734227831789
+  }
+]

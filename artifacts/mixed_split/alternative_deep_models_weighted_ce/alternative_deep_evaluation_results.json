@@ -1,0 +1,295 @@
+{
+  "description": "Alternative deep sequence models for post-session low/medium/high classification.",
+  "models": [
+    "tcn",
+    "bigru_attention",
+    "transformer_encoder"
+  ],
+  "n_sessions": 1026,
+  "n_users": 83,
+  "splits": {
+    "train": {
+      "sessions": 770,
+      "users": 83
+    },
+    "val": {
+      "sessions": 103,
+      "users": 56
+    },
+    "test": {
+      "sessions": 153,
+      "users": 72
+    }
+  },
+  "label_mapping": {
+    "low": "scores 0-3",
+    "medium": "score 4",
+    "high": "score 5"
+  },
+  "input_shape": {
+    "per_session": [
+      6,
+      512
+    ],
+    "channels": [
+      "accel_x",
+      "accel_y",
+      "accel_z",
+      "gyro_x",
+      "gyro_y",
+      "gyro_z"
+    ],
+    "batch_tensor": [
+      "batch_size",
+      6,
+      512
+    ]
+  },
+  "training_tricks": {
+    "loss": "weighted_ce",
+    "focal_gamma": null,
+    "class_weights": "inverse-frequency weights per skill head",
+    "weighted_sampler": false,
+    "normalization": "channel-wise z-score using train split only",
+    "augmentation": {
+      "enabled": false,
+      "gaussian_jitter_std": 0.01,
+      "time_mask_probability": 0.15,
+      "time_mask_width": 24
+    },
+    "label_smoothing": 0.03,
+    "early_stopping": "patience=9 on validation macro-F1",
+    "gradient_clipping": 3.0,
+    "lr_scheduler": "ReduceLROnPlateau on validation macro-F1"
+  },
+  "normalization_stats": "artifacts/mixed_split/alternative_deep_models_weighted_ce/normalization_stats.npz",
+  "results": [
+    {
+      "concentration": {
+        "macro_f1": 0.38544251447477257,
+        "accuracy": 0.38562091503267976,
+        "confusion_matrix": [
+          [
+            18,
+            16,
+            11
+          ],
+          [
+            21,
+            24,
+            27
+          ],
+          [
+            7,
+            12,
+            17
+          ]
+        ]
+      },
+      "clarity": {
+        "macro_f1": 0.3966349759975998,
+        "accuracy": 0.39869281045751637,
+        "confusion_matrix": [
+          [
+            14,
+            14,
+            7
+          ],
+          [
+            21,
+            25,
+            33
+          ],
+          [
+            7,
+            10,
+            22
+          ]
+        ]
+      },
+      "equanimity": {
+        "macro_f1": 0.35996605733447834,
+        "accuracy": 0.35947712418300654,
+        "confusion_matrix": [
+          [
+            16,
+            17,
+            14
+          ],
+          [
+            15,
+            20,
+            35
+          ],
+          [
+            10,
+            7,
+            19
+          ]
+        ]
+      },
+      "overall_macro_f1_mean": 0.38068118260228356,
+      "overall_accuracy_mean": 0.3812636165577343,
+      "model": "tcn",
+      "loss": "weighted_ce",
+      "weighted_sampler": false,
+      "augmentation": false,
+      "best_validation_macro_f1_mean": 0.46327548210816455,
+      "epochs_ran": 27,
+      "checkpoint": "artifacts/mixed_split/alternative_deep_models_weighted_ce/tcn_best.pt",
+      "history": "artifacts/mixed_split/alternative_deep_models_weighted_ce/tcn_history.json"
+    },
+    {
+      "concentration": {
+        "macro_f1": 0.37900810799045415,
+        "accuracy": 0.3790849673202614,
+        "confusion_matrix": [
+          [
+            19,
+            6,
+            20
+          ],
+          [
+            16,
+            14,
+            42
+          ],
+          [
+            6,
+            5,
+            25
+          ]
+        ]
+      },
+      "clarity": {
+        "macro_f1": 0.4319186962316734,
+        "accuracy": 0.43790849673202614,
+        "confusion_matrix": [
+          [
+            12,
+            18,
+            5
+          ],
+          [
+            14,
+            26,
+            39
+          ],
+          [
+            2,
+            8,
+            29
+          ]
+        ]
+      },
+      "equanimity": {
+        "macro_f1": 0.36381918753329606,
+        "accuracy": 0.3660130718954248,
+        "confusion_matrix": [
+          [
+            18,
+            19,
+            10
+          ],
+          [
+            13,
+            26,
+            31
+          ],
+          [
+            5,
+            19,
+            12
+          ]
+        ]
+      },
+      "overall_macro_f1_mean": 0.3915819972518079,
+      "overall_accuracy_mean": 0.39433551198257083,
+      "model": "bigru_attention",
+      "loss": "weighted_ce",
+      "weighted_sampler": false,
+      "augmentation": false,
+      "best_validation_macro_f1_mean": 0.4447769554506494,
+      "epochs_ran": 12,
+      "checkpoint": "artifacts/mixed_split/alternative_deep_models_weighted_ce/bigru_attention_best.pt",
+      "history": "artifacts/mixed_split/alternative_deep_models_weighted_ce/bigru_attention_history.json"
+    },
+    {
+      "concentration": {
+        "macro_f1": 0.3995246583481878,
+        "accuracy": 0.39869281045751637,
+        "confusion_matrix": [
+          [
+            24,
+            6,
+            15
+          ],
+          [
+            23,
+            16,
+            33
+          ],
+          [
+            7,
+            8,
+            21
+          ]
+        ]
+      },
+      "clarity": {
+        "macro_f1": 0.41013498671295706,
+        "accuracy": 0.40522875816993464,
+        "confusion_matrix": [
+          [
+            16,
+            14,
+            5
+          ],
+          [
+            22,
+            23,
+            34
+          ],
+          [
+            4,
+            12,
+            23
+          ]
+        ]
+      },
+      "equanimity": {
+        "macro_f1": 0.384404627513111,
+        "accuracy": 0.4117647058823529,
+        "confusion_matrix": [
+          [
+            25,
+            18,
+            4
+          ],
+          [
+            20,
+            31,
+            19
+          ],
+          [
+            9,
+            20,
+            7
+          ]
+        ]
+      },
+      "overall_macro_f1_mean": 0.3980214241914186,
+      "overall_accuracy_mean": 0.4052287581699347,
+      "model": "transformer_encoder",
+      "loss": "weighted_ce",
+      "weighted_sampler": false,
+      "augmentation": false,
+      "best_validation_macro_f1_mean": 0.4314500794287217,
+      "epochs_ran": 11,
+      "checkpoint": "artifacts/mixed_split/alternative_deep_models_weighted_ce/transformer_encoder_best.pt",
+      "history": "artifacts/mixed_split/alternative_deep_models_weighted_ce/transformer_encoder_history.json"
+    }
+  ],
+  "best_model": "transformer_encoder",
+  "best_test_macro_f1_mean": 0.3980214241914186
+}

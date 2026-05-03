@@ -1,0 +1,478 @@
+{
+  "description": "Pure sequence models on full 100 Hz 2-minute IMU chunks; no extracted feature input.",
+  "input_shape": {
+    "chunk_sequence": [
+      6,
+      12000
+    ]
+  },
+  "label_mapping": {
+    "low": "scores 0-3",
+    "medium": "score 4",
+    "high": "score 5"
+  },
+  "class_names": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "splits": {
+    "train": {
+      "chunks": 3626,
+      "sessions": 761,
+      "users": 62
+    },
+    "val": {
+      "chunks": 473,
+      "sessions": 102,
+      "users": 8
+    },
+    "test": {
+      "chunks": 632,
+      "sessions": 138,
+      "users": 13
+    }
+  },
+  "training_tricks": {
+    "loss": "focal",
+    "class_weights": "inverse-frequency weights per skill head",
+    "weighted_sampler": true,
+    "sequence_normalization": "train-only channel z-score over chunks",
+    "augmentation": true,
+    "label_smoothing": 0.03,
+    "gradient_clipping": 3.0,
+    "early_stopping": "patience=8 on validation chunk macro-F1"
+  },
+  "best_chunk_level_model": "transformer_encoder",
+  "best_chunk_level_macro_f1_mean": 0.24154279596663278,
+  "best_session_level_model": "transformer_encoder",
+  "best_session_level_macro_f1_mean": 0.23381922396552546,
+  "results": [
+    {
+      "model": "tcn",
+      "loss": "focal",
+      "best_validation_macro_f1_mean": 0.2381316353419676,
+      "epochs_ran": 9,
+      "chunk_level": {
+        "concentration": {
+          "macro_f1": 0.1656884323795549,
+          "accuracy": 0.25316455696202533,
+          "confusion_matrix": [
+            [
+              12,
+              0,
+              184
+            ],
+            [
+              16,
+              0,
+              264
+            ],
+            [
+              8,
+              0,
+              148
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.2857629544773891,
+          "accuracy": 0.375,
+          "confusion_matrix": [
+            [
+              45,
+              2,
+              114
+            ],
+            [
+              79,
+              1,
+              185
+            ],
+            [
+              14,
+              1,
+              191
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.22900464661286377,
+          "accuracy": 0.27689873417721517,
+          "confusion_matrix": [
+            [
+              62,
+              1,
+              93
+            ],
+            [
+              100,
+              1,
+              158
+            ],
+            [
+              105,
+              0,
+              112
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.22681867782326925,
+        "overall_accuracy_mean": 0.30168776371308015
+      },
+      "session_level_mean_chunk_probability": {
+        "concentration": {
+          "macro_f1": 0.14640522875816994,
+          "accuracy": 0.2463768115942029,
+          "confusion_matrix": [
+            [
+              1,
+              0,
+              43
+            ],
+            [
+              5,
+              0,
+              55
+            ],
+            [
+              1,
+              0,
+              33
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.2970648913853782,
+          "accuracy": 0.38405797101449274,
+          "confusion_matrix": [
+            [
+              10,
+              0,
+              26
+            ],
+            [
+              16,
+              1,
+              40
+            ],
+            [
+              3,
+              0,
+              42
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.22196351546092594,
+          "accuracy": 0.2608695652173913,
+          "confusion_matrix": [
+            [
+              13,
+              0,
+              22
+            ],
+            [
+              23,
+              1,
+              33
+            ],
+            [
+              24,
+              0,
+              22
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.22181121186815803,
+        "overall_accuracy_mean": 0.2971014492753623
+      },
+      "checkpoint": "artifacts/chunked_imu_2min_100hz_pure_sequence_focal/tcn_best.pt",
+      "history": "artifacts/chunked_imu_2min_100hz_pure_sequence_focal/tcn_history.json"
+    },
+    {
+      "model": "bigru_attention",
+      "loss": "focal",
+      "best_validation_macro_f1_mean": 0.21368106647187846,
+      "epochs_ran": 9,
+      "chunk_level": {
+        "concentration": {
+          "macro_f1": 0.15084876543209877,
+          "accuracy": 0.254746835443038,
+          "confusion_matrix": [
+            [
+              5,
+              0,
+              191
+            ],
+            [
+              15,
+              0,
+              265
+            ],
+            [
+              0,
+              0,
+              156
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.2193232511724996,
+          "accuracy": 0.3449367088607595,
+          "confusion_matrix": [
+            [
+              15,
+              0,
+              146
+            ],
+            [
+              47,
+              0,
+              218
+            ],
+            [
+              3,
+              0,
+              203
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.21068838576792828,
+          "accuracy": 0.34968354430379744,
+          "confusion_matrix": [
+            [
+              11,
+              0,
+              145
+            ],
+            [
+              29,
+              0,
+              230
+            ],
+            [
+              7,
+              0,
+              210
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.19362013412417556,
+        "overall_accuracy_mean": 0.31645569620253167
+      },
+      "session_level_mean_chunk_probability": {
+        "concentration": {
+          "macro_f1": 0.1632128514056225,
+          "accuracy": 0.2608695652173913,
+          "confusion_matrix": [
+            [
+              2,
+              0,
+              42
+            ],
+            [
+              4,
+              0,
+              56
+            ],
+            [
+              0,
+              0,
+              34
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.23085901027077496,
+          "accuracy": 0.35507246376811596,
+          "confusion_matrix": [
+            [
+              4,
+              0,
+              32
+            ],
+            [
+              11,
+              0,
+              46
+            ],
+            [
+              0,
+              0,
+              45
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.18658008658008654,
+          "accuracy": 0.3333333333333333,
+          "confusion_matrix": [
+            [
+              1,
+              0,
+              34
+            ],
+            [
+              7,
+              0,
+              50
+            ],
+            [
+              1,
+              0,
+              45
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.19355064941882802,
+        "overall_accuracy_mean": 0.3164251207729469
+      },
+      "checkpoint": "artifacts/chunked_imu_2min_100hz_pure_sequence_focal/bigru_attention_best.pt",
+      "history": "artifacts/chunked_imu_2min_100hz_pure_sequence_focal/bigru_attention_history.json"
+    },
+    {
+      "model": "transformer_encoder",
+      "loss": "focal",
+      "best_validation_macro_f1_mean": 0.22598587641010523,
+      "epochs_ran": 18,
+      "chunk_level": {
+        "concentration": {
+          "macro_f1": 0.20027236294307615,
+          "accuracy": 0.2563291139240506,
+          "confusion_matrix": [
+            [
+              35,
+              0,
+              161
+            ],
+            [
+              65,
+              0,
+              215
+            ],
+            [
+              29,
+              0,
+              127
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.27560568772217664,
+          "accuracy": 0.3338607594936709,
+          "confusion_matrix": [
+            [
+              75,
+              0,
+              86
+            ],
+            [
+              118,
+              0,
+              147
+            ],
+            [
+              70,
+              0,
+              136
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.2487503372346456,
+          "accuracy": 0.3322784810126582,
+          "confusion_matrix": [
+            [
+              40,
+              0,
+              116
+            ],
+            [
+              79,
+              0,
+              180
+            ],
+            [
+              47,
+              0,
+              170
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.24154279596663278,
+        "overall_accuracy_mean": 0.30748945147679324
+      },
+      "session_level_mean_chunk_probability": {
+        "concentration": {
+          "macro_f1": 0.17763157894736845,
+          "accuracy": 0.2536231884057971,
+          "confusion_matrix": [
+            [
+              4,
+              0,
+              40
+            ],
+            [
+              13,
+              0,
+              47
+            ],
+            [
+              3,
+              0,
+              31
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.28944454158652444,
+          "accuracy": 0.35507246376811596,
+          "confusion_matrix": [
+            [
+              16,
+              0,
+              20
+            ],
+            [
+              22,
+              0,
+              35
+            ],
+            [
+              12,
+              0,
+              33
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.23438155136268346,
+          "accuracy": 0.3333333333333333,
+          "confusion_matrix": [
+            [
+              6,
+              0,
+              29
+            ],
+            [
+              13,
+              0,
+              44
+            ],
+            [
+              6,
+              0,
+              40
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.23381922396552546,
+        "overall_accuracy_mean": 0.3140096618357488
+      },
+      "checkpoint": "artifacts/chunked_imu_2min_100hz_pure_sequence_focal/transformer_encoder_best.pt",
+      "history": "artifacts/chunked_imu_2min_100hz_pure_sequence_focal/transformer_encoder_history.json"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+Macro-F1 target not reached.
+
+Target: 0.70
+Best model: logistic_regression
+Best test mean macro-F1 across the three skills: 0.5806
+
+Why 70% macro-F1 does not appear achievable with the current split and inputs:
+- The split is by user, so the test users are completely unseen during training.
+- The target classes are derived from subjective post-session answers, and the sensor streams only capture movement.
+- Class balance is limited, especially for low/medium classes compared with high scores.
+- Multiple model families were tried: a deep temporal CNN over accelerometer/gyroscope sequences and feature-based tree/linear baselines.
+
+Split counts: {
+  "train": {
+    "sessions": 786,
+    "users": 62
+  },
+  "val": {
+    "sessions": 102,
+    "users": 8
+  },
+  "test": {
+    "sessions": 138,
+    "users": 13
+  }
+}
+
+Label counts: {
+  "concentration": [
+    [
+      "medium",
+      490
+    ],
+    [
+      "low",
+      306
+    ],
+    [
+      "high",
+      230
+    ]
+  ],
+  "clarity": [
+    [
+      "medium",
+      501
+    ],
+    [
+      "high",
+      310
+    ],
+    [
+      "low",
+      215
+    ]
+  ],
+  "equanimity": [
+    [
+      "medium",
+      472
+    ],
+    [
+      "high",
+      287
+    ],
+    [
+      "low",
+      267
+    ]
+  ]
+}
+
+All metrics and confusion matrices are saved in evaluation_results.json.

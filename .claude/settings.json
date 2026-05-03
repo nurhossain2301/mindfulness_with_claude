@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(awk '{print $2}')",
+      "Bash(xargs kill *)",
+      "Bash(echo \"PID: $!\")",
+      "Bash(nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv,noheader)",
+      "Bash(nvidia-smi)",
+      "Bash(awk '{print $2, $11}')",
+      "Bash(pip install *)",
+      "Bash(tmux new-session *)",
+      "Bash(tmux send-keys *)",
+      "Bash(tmux capture-pane *)",
+      "Read(//home/bashlab/rtwater/domain_generalization-main/**)",
+      "Bash(tmux kill-session *)",
+      "Bash(pkill -f \"train_sound_adapter.py\")"
+    ],
+    "additionalDirectories": [
+      "/home/bashlab/rtwater/domain_generalization-main"
+    ]
+  }
+}

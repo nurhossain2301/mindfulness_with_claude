@@ -1,0 +1,427 @@
+{
+  "description": "2-minute IMU chunks with labels inherited from the parent session.",
+  "chunk_seconds": 120.0,
+  "input_shape": {
+    "chunk_sequence": [
+      6,
+      256
+    ],
+    "feature_vector_per_chunk": 78,
+    "sequence_channels": [
+      "accel_x",
+      "accel_y",
+      "accel_z",
+      "gyro_x",
+      "gyro_y",
+      "gyro_z"
+    ]
+  },
+  "label_mapping": {
+    "low": "scores 0-3",
+    "medium": "score 4",
+    "high": "score 5"
+  },
+  "class_names": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "feature_names": [
+    "accel_duration_ms",
+    "accel_mag_mean",
+    "accel_mag_range",
+    "accel_mag_std",
+    "accel_samples",
+    "accel_x_absmean",
+    "accel_x_max",
+    "accel_x_mean",
+    "accel_x_median",
+    "accel_x_min",
+    "accel_x_q25",
+    "accel_x_q75",
+    "accel_x_range",
+    "accel_x_rms",
+    "accel_x_std",
+    "accel_y_absmean",
+    "accel_y_max",
+    "accel_y_mean",
+    "accel_y_median",
+    "accel_y_min",
+    "accel_y_q25",
+    "accel_y_q75",
+    "accel_y_range",
+    "accel_y_rms",
+    "accel_y_std",
+    "accel_z_absmean",
+    "accel_z_max",
+    "accel_z_mean",
+    "accel_z_median",
+    "accel_z_min",
+    "accel_z_q25",
+    "accel_z_q75",
+    "accel_z_range",
+    "accel_z_rms",
+    "accel_z_std",
+    "chunk_end_seconds",
+    "chunk_fraction",
+    "chunk_index",
+    "chunk_start_seconds",
+    "gyro_duration_ms",
+    "gyro_mag_mean",
+    "gyro_mag_range",
+    "gyro_mag_std",
+    "gyro_samples",
+    "gyro_x_absmean",
+    "gyro_x_max",
+    "gyro_x_mean",
+    "gyro_x_median",
+    "gyro_x_min",
+    "gyro_x_q25",
+    "gyro_x_q75",
+    "gyro_x_range",
+    "gyro_x_rms",
+    "gyro_x_std",
+    "gyro_y_absmean",
+    "gyro_y_max",
+    "gyro_y_mean",
+    "gyro_y_median",
+    "gyro_y_min",
+    "gyro_y_q25",
+    "gyro_y_q75",
+    "gyro_y_range",
+    "gyro_y_rms",
+    "gyro_y_std",
+    "gyro_z_absmean",
+    "gyro_z_max",
+    "gyro_z_mean",
+    "gyro_z_median",
+    "gyro_z_min",
+    "gyro_z_q25",
+    "gyro_z_q75",
+    "gyro_z_range",
+    "gyro_z_rms",
+    "gyro_z_std",
+    "pre_clarity",
+    "pre_concentration",
+    "pre_equanimity",
+    "session_time_seconds"
+  ],
+  "splits": {
+    "train": {
+      "chunks": 3626,
+      "sessions": 761,
+      "users": 62
+    },
+    "val": {
+      "chunks": 473,
+      "sessions": 102,
+      "users": 8
+    },
+    "test": {
+      "chunks": 632,
+      "sessions": 138,
+      "users": 13
+    }
+  },
+  "training_tricks": {
+    "loss": "focal",
+    "class_weights": "inverse-frequency weights per skill head",
+    "weighted_sampler": true,
+    "sequence_normalization": "train-only channel z-score over chunks",
+    "feature_normalization": "median imputation plus train-only standard scaling",
+    "augmentation": true,
+    "label_smoothing": 0.03,
+    "gradient_clipping": 3.0,
+    "early_stopping": "patience=12 on validation chunk macro-F1"
+  },
+  "best_chunk_level_model": "feature_mlp",
+  "best_chunk_level_macro_f1_mean": 0.5443282896965825,
+  "best_session_level_model": "feature_mlp",
+  "best_session_level_macro_f1_mean": 0.5487633628043227,
+  "results": [
+    {
+      "model": "feature_mlp",
+      "loss": "focal",
+      "best_validation_macro_f1_mean": 0.4742392431823587,
+      "epochs_ran": 21,
+      "chunk_level": {
+        "concentration": {
+          "macro_f1": 0.4974077444784486,
+          "accuracy": 0.5015822784810127,
+          "confusion_matrix": [
+            [
+              144,
+              24,
+              28
+            ],
+            [
+              129,
+              76,
+              75
+            ],
+            [
+              37,
+              22,
+              97
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.519486454248386,
+          "accuracy": 0.5316455696202531,
+          "confusion_matrix": [
+            [
+              121,
+              24,
+              16
+            ],
+            [
+              151,
+              57,
+              57
+            ],
+            [
+              32,
+              16,
+              158
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.6160906703629129,
+          "accuracy": 0.6170886075949367,
+          "confusion_matrix": [
+            [
+              127,
+              18,
+              11
+            ],
+            [
+              125,
+              102,
+              32
+            ],
+            [
+              33,
+              23,
+              161
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.5443282896965825,
+        "overall_accuracy_mean": 0.5501054852320675
+      },
+      "session_level_mean_chunk_probability": {
+        "concentration": {
+          "macro_f1": 0.5010050702203078,
+          "accuracy": 0.5072463768115942,
+          "confusion_matrix": [
+            [
+              33,
+              5,
+              6
+            ],
+            [
+              29,
+              16,
+              15
+            ],
+            [
+              9,
+              4,
+              21
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.5211970247362049,
+          "accuracy": 0.5289855072463768,
+          "confusion_matrix": [
+            [
+              26,
+              6,
+              4
+            ],
+            [
+              31,
+              14,
+              12
+            ],
+            [
+              7,
+              5,
+              33
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.6240879934564553,
+          "accuracy": 0.6231884057971014,
+          "confusion_matrix": [
+            [
+              29,
+              4,
+              2
+            ],
+            [
+              29,
+              22,
+              6
+            ],
+            [
+              7,
+              4,
+              35
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.5487633628043227,
+        "overall_accuracy_mean": 0.5531400966183576
+      },
+      "checkpoint": "artifacts/chunked_imu_2min_focal/feature_mlp_best.pt",
+      "history": "artifacts/chunked_imu_2min_focal/feature_mlp_history.json"
+    },
+    {
+      "model": "hybrid_cnn_feature",
+      "loss": "focal",
+      "best_validation_macro_f1_mean": 0.470682224411277,
+      "epochs_ran": 21,
+      "chunk_level": {
+        "concentration": {
+          "macro_f1": 0.4385011252915159,
+          "accuracy": 0.44936708860759494,
+          "confusion_matrix": [
+            [
+              132,
+              32,
+              32
+            ],
+            [
+              134,
+              46,
+              100
+            ],
+            [
+              36,
+              14,
+              106
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.5200691121743753,
+          "accuracy": 0.5348101265822784,
+          "confusion_matrix": [
+            [
+              122,
+              13,
+              26
+            ],
+            [
+              137,
+              60,
+              68
+            ],
+            [
+              36,
+              14,
+              156
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.6004105061638146,
+          "accuracy": 0.5996835443037974,
+          "confusion_matrix": [
+            [
+              110,
+              35,
+              11
+            ],
+            [
+              112,
+              113,
+              34
+            ],
+            [
+              33,
+              28,
+              156
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.5196602478765686,
+        "overall_accuracy_mean": 0.5279535864978903
+      },
+      "session_level_mean_chunk_probability": {
+        "concentration": {
+          "macro_f1": 0.4444444444444445,
+          "accuracy": 0.45652173913043476,
+          "confusion_matrix": [
+            [
+              30,
+              7,
+              7
+            ],
+            [
+              30,
+              10,
+              20
+            ],
+            [
+              8,
+              3,
+              23
+            ]
+          ]
+        },
+        "clarity": {
+          "macro_f1": 0.520701754385965,
+          "accuracy": 0.5362318840579711,
+          "confusion_matrix": [
+            [
+              27,
+              3,
+              6
+            ],
+            [
+              29,
+              13,
+              15
+            ],
+            [
+              8,
+              3,
+              34
+            ]
+          ]
+        },
+        "equanimity": {
+          "macro_f1": 0.6110354048286324,
+          "accuracy": 0.6086956521739131,
+          "confusion_matrix": [
+            [
+              26,
+              7,
+              2
+            ],
+            [
+              24,
+              25,
+              8
+            ],
+            [
+              7,
+              6,
+              33
+            ]
+          ]
+        },
+        "overall_macro_f1_mean": 0.5253938678863473,
+        "overall_accuracy_mean": 0.533816425120773
+      },
+      "checkpoint": "artifacts/chunked_imu_2min_focal/hybrid_cnn_feature_best.pt",
+      "history": "artifacts/chunked_imu_2min_focal/hybrid_cnn_feature_history.json"
+    }
+  ]
+}

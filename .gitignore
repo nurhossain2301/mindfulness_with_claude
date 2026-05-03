@@ -1,0 +1,55 @@
+# ── Python ────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Virtual environments ───────────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env
+*.env
+
+# ── Jupyter ───────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ── Raw user data (PII) ───────────────────────────────────────────────────
+sbir_meta_gyroscope_filtered.csv
+sbir_final/
+
+# ── Model weights & checkpoints ───────────────────────────────────────────
+*.pt
+*.pth
+*.h5
+*.safetensors
+*.bin
+artifacts/llm_lora/best_model/
+artifacts/llm_personalized/merged_global/
+artifacts/llm_personalized/user_adapters/
+
+# ── Large numpy / cache files ─────────────────────────────────────────────
+*.npz
+artifacts/sensor_cache_*.npz
+
+# ── Training logs ─────────────────────────────────────────────────────────
+artifacts/*.log
+artifacts/**/*.log
+
+# ── HuggingFace cache ─────────────────────────────────────────────────────
+.cache/
+~/.cache/huggingface/
+
+# ── OS / editor ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/

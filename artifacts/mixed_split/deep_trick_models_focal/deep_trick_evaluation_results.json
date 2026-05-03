@@ -1,0 +1,253 @@
+{
+  "description": "Deep models using imbalance tricks plus statistical sensor features.",
+  "input_shape": {
+    "sequence_per_session": [
+      6,
+      512
+    ],
+    "feature_vector_per_session": 74,
+    "sequence_channels": [
+      "accel_x",
+      "accel_y",
+      "accel_z",
+      "gyro_x",
+      "gyro_y",
+      "gyro_z"
+    ]
+  },
+  "feature_names": [
+    "accel_duration_ms",
+    "accel_mag_mean",
+    "accel_mag_range",
+    "accel_mag_std",
+    "accel_samples",
+    "accel_x_absmean",
+    "accel_x_max",
+    "accel_x_mean",
+    "accel_x_median",
+    "accel_x_min",
+    "accel_x_q25",
+    "accel_x_q75",
+    "accel_x_range",
+    "accel_x_rms",
+    "accel_x_std",
+    "accel_y_absmean",
+    "accel_y_max",
+    "accel_y_mean",
+    "accel_y_median",
+    "accel_y_min",
+    "accel_y_q25",
+    "accel_y_q75",
+    "accel_y_range",
+    "accel_y_rms",
+    "accel_y_std",
+    "accel_z_absmean",
+    "accel_z_max",
+    "accel_z_mean",
+    "accel_z_median",
+    "accel_z_min",
+    "accel_z_q25",
+    "accel_z_q75",
+    "accel_z_range",
+    "accel_z_rms",
+    "accel_z_std",
+    "gyro_duration_ms",
+    "gyro_mag_mean",
+    "gyro_mag_range",
+    "gyro_mag_std",
+    "gyro_samples",
+    "gyro_x_absmean",
+    "gyro_x_max",
+    "gyro_x_mean",
+    "gyro_x_median",
+    "gyro_x_min",
+    "gyro_x_q25",
+    "gyro_x_q75",
+    "gyro_x_range",
+    "gyro_x_rms",
+    "gyro_x_std",
+    "gyro_y_absmean",
+    "gyro_y_max",
+    "gyro_y_mean",
+    "gyro_y_median",
+    "gyro_y_min",
+    "gyro_y_q25",
+    "gyro_y_q75",
+    "gyro_y_range",
+    "gyro_y_rms",
+    "gyro_y_std",
+    "gyro_z_absmean",
+    "gyro_z_max",
+    "gyro_z_mean",
+    "gyro_z_median",
+    "gyro_z_min",
+    "gyro_z_q25",
+    "gyro_z_q75",
+    "gyro_z_range",
+    "gyro_z_rms",
+    "gyro_z_std",
+    "pre_clarity",
+    "pre_concentration",
+    "pre_equanimity",
+    "session_time_seconds"
+  ],
+  "training_tricks": {
+    "sequence_normalization": "train-only channel z-score",
+    "feature_normalization": "median imputation plus train-only standard scaling",
+    "loss": "focal",
+    "class_weights": "inverse-frequency weights per skill head",
+    "weighted_sampler": true,
+    "augmentation": true,
+    "label_smoothing": 0.03,
+    "gradient_clipping": 3.0,
+    "early_stopping": "patience=12 on validation macro-F1"
+  },
+  "best_model": "hybrid_cnn_feature",
+  "best_test_macro_f1_mean": 0.6155256467833489,
+  "results": [
+    {
+      "concentration": {
+        "macro_f1": 0.46082492307201733,
+        "accuracy": 0.47058823529411764,
+        "confusion_matrix": [
+          [
+            31,
+            2,
+            12
+          ],
+          [
+            34,
+            13,
+            25
+          ],
+          [
+            5,
+            3,
+            28
+          ]
+        ]
+      },
+      "clarity": {
+        "macro_f1": 0.5731114013008068,
+        "accuracy": 0.5686274509803921,
+        "confusion_matrix": [
+          [
+            33,
+            1,
+            1
+          ],
+          [
+            32,
+            23,
+            24
+          ],
+          [
+            3,
+            5,
+            31
+          ]
+        ]
+      },
+      "equanimity": {
+        "macro_f1": 0.5420237307319694,
+        "accuracy": 0.5490196078431373,
+        "confusion_matrix": [
+          [
+            38,
+            6,
+            3
+          ],
+          [
+            30,
+            16,
+            24
+          ],
+          [
+            3,
+            3,
+            30
+          ]
+        ]
+      },
+      "overall_macro_f1_mean": 0.5253200183682645,
+      "overall_accuracy_mean": 0.5294117647058824,
+      "model": "feature_mlp",
+      "loss": "focal",
+      "best_validation_macro_f1_mean": 0.5876186532329063,
+      "epochs_ran": 27,
+      "checkpoint": "artifacts/mixed_split/deep_trick_models_focal/feature_mlp_best.pt"
+    },
+    {
+      "concentration": {
+        "macro_f1": 0.5699815163136853,
+        "accuracy": 0.5751633986928104,
+        "confusion_matrix": [
+          [
+            27,
+            11,
+            7
+          ],
+          [
+            18,
+            40,
+            14
+          ],
+          [
+            4,
+            11,
+            21
+          ]
+        ]
+      },
+      "clarity": {
+        "macro_f1": 0.6289229534262647,
+        "accuracy": 0.6339869281045751,
+        "confusion_matrix": [
+          [
+            21,
+            12,
+            2
+          ],
+          [
+            20,
+            49,
+            10
+          ],
+          [
+            1,
+            11,
+            27
+          ]
+        ]
+      },
+      "equanimity": {
+        "macro_f1": 0.6476724706100964,
+        "accuracy": 0.6405228758169934,
+        "confusion_matrix": [
+          [
+            30,
+            15,
+            2
+          ],
+          [
+            20,
+            45,
+            5
+          ],
+          [
+            1,
+            12,
+            23
+          ]
+        ]
+      },
+      "overall_macro_f1_mean": 0.6155256467833489,
+      "overall_accuracy_mean": 0.616557734204793,
+      "model": "hybrid_cnn_feature",
+      "loss": "focal",
+      "best_validation_macro_f1_mean": 0.6598280980952467,
+      "epochs_ran": 61,
+      "checkpoint": "artifacts/mixed_split/deep_trick_models_focal/hybrid_cnn_feature_best.pt"
+    }
+  ]
+}
