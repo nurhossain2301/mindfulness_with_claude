@@ -132,6 +132,23 @@ def build_prompt(feature_dict: dict, skill: str) -> str:
     )
 
 
+def build_cascaded_prompt(feature_dict: dict, clarity_label: str, equanimity_label: str) -> str:
+    """Concentration prompt with predicted clarity + equanimity as skill context."""
+    sensor_text = features_to_text(feature_dict)
+    desc = SKILL_DESCRIPTIONS["concentration"]
+    return (
+        f"{sensor_text}\n\n"
+        "[SKILL CONTEXT — other mindfulness scores predicted for this session]\n"
+        f"  Clarity:    {clarity_label}\n"
+        f"  Equanimity: {equanimity_label}\n\n"
+        "[TASK]\n"
+        f"Based on the IMU sensor data and the predicted skill context above, "
+        f"predict the participant's post-session **concentration** score "
+        f"({desc}).\n"
+        f"Answer with exactly one word — low, medium, or high:"
+    )
+
+
 def build_answer(label_name: str) -> str:
     return label_name  # e.g. "medium"
 

@@ -11,11 +11,19 @@ import pandas as pd
 import torch
 from torch.utils.data import Dataset
 
-from .feature_to_text import build_prompt, build_answer, parse_answer_single
+from .feature_to_text import build_prompt, build_answer, build_cascaded_prompt, parse_answer_single
 
 SKILLS = ["concentration", "clarity", "equanimity"]
 LABEL_COL = {s: f"{s}_label" for s in SKILLS}
 LABEL_NAME_COL = {s: f"{s}_label_name" for s in SKILLS}
+
+# Ordinal soft labels: adjacent classes share a small probability mass.
+# low→[0.8,0.2,0.0], medium→[0.1,0.8,0.1], high→[0.0,0.2,0.8]
+ORDINAL_SOFT = np.array([
+    [0.8, 0.2, 0.0],
+    [0.1, 0.8, 0.1],
+    [0.0, 0.2, 0.8],
+], dtype=np.float32)
 
 SYSTEM_MSG = (
     "You are an expert in mindfulness research analyzing wearable IMU "
@@ -30,7 +38,7 @@ class MindfulnessLLMDataset(Dataset):
     One example per (session × skill). train split: 786×3=2358 examples.
     """
     def __init__(self, features: np.ndarray, feature_names: list, df: pd.DataFrame,
-                 tokenizer, split: str, max_length: int = 768):
+                 tokenizer, split: str, max_length: int = 768, cascaded: bool = False):
         assert split in ("train", "val", "test")
         mask = df["split"] == split
         self.df = df[mask].reset_index(drop=True)
@@ -39,6 +47,7 @@ class MindfulnessLLMDataset(Dataset):
         self.tokenizer = tokenizer
         self.max_length = max_length
         self.split = split
+        self.cascaded = cascaded
 
         # Expand: one entry per (session_idx, skill)
         self.index = [
@@ -50,12 +59,27 @@ class MindfulnessLLMDataset(Dataset):
     def __len__(self):
         return len(self.index)
 
+    @property
+    def flat_labels(self) -> list:
+        """One integer label (0/1/2) per example, in index order. Used for WeightedRandomSampler."""
+        return [
+            int(self.df.iloc[sess_idx][LABEL_COL[skill]])
+            for sess_idx, skill in self.index
+        ]
+
     def __getitem__(self, idx):
         sess_idx, skill = self.index[idx]
         row = self.df.iloc[sess_idx]
         feat_dict = dict(zip(self.feature_names, self.features[sess_idx].tolist()))
 
-        prompt = build_prompt(feat_dict, skill)
+        if self.cascaded and skill == "concentration":
+            prompt = build_cascaded_prompt(
+                feat_dict,
+                clarity_label=row[LABEL_NAME_COL["clarity"]],
+                equanimity_label=row[LABEL_NAME_COL["equanimity"]],
+            )
+        else:
+            prompt = build_prompt(feat_dict, skill)
         answer = build_answer(row[LABEL_NAME_COL[skill]])
 
         messages = [
@@ -86,12 +110,14 @@ class MindfulnessLLMDataset(Dataset):
         labels = [-100] * prompt_len + input_ids[prompt_len:]
         labels = labels[: self.max_length]
 
+        true_lbl = int(row[LABEL_COL[skill]])
         return {
-            "input_ids":   torch.tensor(input_ids, dtype=torch.long),
+            "input_ids":      torch.tensor(input_ids, dtype=torch.long),
             "attention_mask": torch.tensor(attention_mask, dtype=torch.long),
-            "labels":      torch.tensor(labels, dtype=torch.long),
-            "skill":       skill,
-            "true_label":  int(row[LABEL_COL[skill]]),
+            "labels":         torch.tensor(labels, dtype=torch.long),
+            "skill":          skill,
+            "true_label":     true_lbl,
+            "soft_label":     torch.tensor(ORDINAL_SOFT[true_lbl], dtype=torch.float),
         }
 
 
@@ -117,6 +143,7 @@ def collate_fn(batch, pad_token_id: int):
         "labels":         torch.stack(labels_list),
         "skill":          [b["skill"] for b in batch],
         "true_label":     torch.tensor([b["true_label"] for b in batch]),
+        "soft_label":     torch.stack([b["soft_label"] for b in batch]),
     }
 
 

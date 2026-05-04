@@ -31,6 +31,10 @@ sbir_final/
 *.safetensors
 *.bin
 artifacts/llm_lora/best_model/
+artifacts/llm_lora_balanced_ordinal/best_model/
+artifacts/llm_lora_cascaded/best_model/
+artifacts/llm_lora_skill_specific/best_model/
+artifacts/llm_lora_per_skill/
 artifacts/llm_personalized/merged_global/
 artifacts/llm_personalized/user_adapters/
 
