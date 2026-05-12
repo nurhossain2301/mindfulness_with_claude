@@ -6,7 +6,11 @@ import torch
 import numpy as np
 from sklearn.metrics import f1_score, accuracy_score, confusion_matrix
 
-from .feature_to_text import LABEL_NAMES, build_prompt, build_cascaded_prompt, parse_answer_single
+from .feature_to_text import (
+    LABEL_NAMES, build_prompt, build_cascaded_prompt,
+    build_cot_prompt, build_cot_skill_prompt,
+    parse_answer_single, parse_cot_answer,
+)
 from .dataset import SKILLS, LABEL_COL, LABEL_NAME_COL, SYSTEM_MSG
 
 
@@ -60,11 +64,13 @@ def generate_predictions(model, tokenizer, dataset, device, batch_size=8, max_ne
 
 
 def generate_cascaded_predictions(model, tokenizer, dataset, device,
-                                   batch_size=8, max_new_tokens=8):
+                                   batch_size=8, max_new_tokens=8, oracle=False):
     """
-    Two-pass inference for the cascaded model:
+    Two-pass inference:
       Pass 1 — predict clarity and equanimity with standard prompts
-      Pass 2 — predict concentration using cascaded prompt with Pass 1 predictions as context
+               (skipped when oracle=True; true labels used instead)
+      Pass 2 — predict concentration using cascaded prompt with Pass 1
+               predictions (or true labels when oracle=True) as context
     """
     model.eval()
     n = len(dataset.df)
@@ -92,22 +98,27 @@ def generate_cascaded_predictions(model, tokenizer, dataset, device,
 
     pred_labels = {}
 
-    # Pass 1: clarity and equanimity
-    for skill in ["clarity", "equanimity"]:
-        preds = []
-        for i in range(0, n, batch_size):
-            batch_fds = feat_dicts[i: i + batch_size]
-            prompts = []
-            for fd in batch_fds:
-                messages = [
-                    {"role": "system", "content": SYSTEM_MSG},
-                    {"role": "user",   "content": build_prompt(fd, skill)},
-                ]
-                prompts.append(
-                    tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-                )
-            preds.extend(_batch_infer(prompts))
-        pred_labels[skill] = preds
+    if oracle:
+        # Use true labels for clarity/equanimity — theoretical upper bound
+        for skill in ["clarity", "equanimity"]:
+            pred_labels[skill] = true_labels[skill]
+    else:
+        # Pass 1: predict clarity and equanimity
+        for skill in ["clarity", "equanimity"]:
+            preds = []
+            for i in range(0, n, batch_size):
+                batch_fds = feat_dicts[i: i + batch_size]
+                prompts = []
+                for fd in batch_fds:
+                    messages = [
+                        {"role": "system", "content": SYSTEM_MSG},
+                        {"role": "user",   "content": build_prompt(fd, skill)},
+                    ]
+                    prompts.append(
+                        tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+                    )
+                preds.extend(_batch_infer(prompts))
+            pred_labels[skill] = preds
 
     # Pass 2: concentration with cascaded context
     conc_preds = []
@@ -130,16 +141,124 @@ def generate_cascaded_predictions(model, tokenizer, dataset, device,
     return pred_labels, true_labels
 
 
+def generate_cot_predictions(model, tokenizer, dataset, device,
+                              batch_size=4, max_new_tokens=150):
+    """
+    Zero-shot CoT inference: generates a reasoning chain before the label.
+    Uses build_cot_prompt and parse_cot_answer for robust label extraction.
+    Smaller batch_size default (4) because CoT outputs are much longer.
+    """
+    model.eval()
+    all_preds = {s: [] for s in SKILLS}
+    all_true  = {s: [] for s in SKILLS}
+
+    for i in range(0, len(dataset), batch_size):
+        batch_indices = list(range(i, min(i + batch_size, len(dataset))))
+
+        prompts, trues, skills = [], [], []
+        for idx in batch_indices:
+            sess_idx, skill = dataset.index[idx]
+            row = dataset.df.iloc[sess_idx]
+            feat_dict = dict(zip(dataset.feature_names, dataset.features[sess_idx].tolist()))
+
+            messages = [
+                {"role": "system", "content": SYSTEM_MSG},
+                {"role": "user",   "content": build_cot_prompt(feat_dict, skill)},
+            ]
+            prompts.append(
+                tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+            )
+            trues.append(int(row[f"{skill}_label"]))
+            skills.append(skill)
+
+        enc = tokenizer(
+            prompts, return_tensors="pt", padding=True,
+            truncation=True, max_length=1024,
+        ).to(device)
+
+        with torch.no_grad():
+            out = model.generate(
+                **enc,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id,
+            )
+
+        input_len = enc["input_ids"].shape[1]
+        for j, idx in enumerate(batch_indices):
+            decoded = tokenizer.decode(out[j][input_len:], skip_special_tokens=True)
+            pred = parse_cot_answer(decoded)
+            all_preds[skills[j]].append(pred)
+            all_true[skills[j]].append(trues[j])
+
+    return all_preds, all_true
+
+
+def generate_cot_skill_predictions(model, tokenizer, dataset, device,
+                                    batch_size=4, max_new_tokens=150):
+    """
+    Skill-specific CoT: each skill uses a reasoning template tailored to its
+    defining IMU correlates rather than a shared generic template.
+    """
+    model.eval()
+    all_preds = {s: [] for s in SKILLS}
+    all_true  = {s: [] for s in SKILLS}
+
+    for i in range(0, len(dataset), batch_size):
+        batch_indices = list(range(i, min(i + batch_size, len(dataset))))
+
+        prompts, trues, skills = [], [], []
+        for idx in batch_indices:
+            sess_idx, skill = dataset.index[idx]
+            row = dataset.df.iloc[sess_idx]
+            feat_dict = dict(zip(dataset.feature_names, dataset.features[sess_idx].tolist()))
+
+            messages = [
+                {"role": "system", "content": SYSTEM_MSG},
+                {"role": "user",   "content": build_cot_skill_prompt(feat_dict, skill)},
+            ]
+            prompts.append(
+                tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+            )
+            trues.append(int(row[f"{skill}_label"]))
+            skills.append(skill)
+
+        enc = tokenizer(
+            prompts, return_tensors="pt", padding=True,
+            truncation=True, max_length=1024,
+        ).to(device)
+
+        with torch.no_grad():
+            out = model.generate(
+                **enc,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id,
+            )
+
+        input_len = enc["input_ids"].shape[1]
+        for j, idx in enumerate(batch_indices):
+            decoded = tokenizer.decode(out[j][input_len:], skip_special_tokens=True)
+            pred = parse_cot_answer(decoded)
+            all_preds[skills[j]].append(pred)
+            all_true[skills[j]].append(trues[j])
+
+    return all_preds, all_true
+
+
 def compute_metrics(preds: dict, trues: dict) -> dict:
     metrics = {}
     macro_f1s = []
     for s in SKILLS:
+        if len(preds[s]) == 0:
+            metrics[s] = {"macro_f1": 0.0, "accuracy": 0.0, "confusion_matrix": [[0,0,0],[0,0,0],[0,0,0]]}
+            continue
         f1  = f1_score(trues[s], preds[s], average="macro", zero_division=0)
         acc = accuracy_score(trues[s], preds[s])
         cm  = confusion_matrix(trues[s], preds[s], labels=[0, 1, 2])
         metrics[s] = {"macro_f1": f1, "accuracy": acc, "confusion_matrix": cm.tolist()}
         macro_f1s.append(f1)
-    metrics["overall_macro_f1"] = float(np.mean(macro_f1s))
+    metrics["overall_macro_f1"] = float(np.mean(macro_f1s)) if macro_f1s else 0.0
     return metrics
 
 

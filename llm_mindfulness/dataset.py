@@ -17,13 +17,18 @@ SKILLS = ["concentration", "clarity", "equanimity"]
 LABEL_COL = {s: f"{s}_label" for s in SKILLS}
 LABEL_NAME_COL = {s: f"{s}_label_name" for s in SKILLS}
 
-# Ordinal soft labels: adjacent classes share a small probability mass.
-# low→[0.8,0.2,0.0], medium→[0.1,0.8,0.1], high→[0.0,0.2,0.8]
-ORDINAL_SOFT = np.array([
-    [0.8, 0.2, 0.0],
-    [0.1, 0.8, 0.1],
-    [0.0, 0.2, 0.8],
-], dtype=np.float32)
+
+def make_ordinal_soft(alpha: float) -> np.ndarray:
+    """Adjacent-class soft label matrix.
+    alpha=0.2 → low=[0.8,0.2,0.0], medium=[0.1,0.8,0.1], high=[0.0,0.2,0.8]
+    alpha=0.1 → gentler smoothing (Option C)
+    alpha=0.0 → one-hot (no smoothing)
+    """
+    return np.array([
+        [1 - alpha,     alpha,         0.0        ],
+        [alpha / 2,     1 - alpha,     alpha / 2  ],
+        [0.0,           alpha,         1 - alpha  ],
+    ], dtype=np.float32)
 
 SYSTEM_MSG = (
     "You are an expert in mindfulness research analyzing wearable IMU "
@@ -38,8 +43,11 @@ class MindfulnessLLMDataset(Dataset):
     One example per (session × skill). train split: 786×3=2358 examples.
     """
     def __init__(self, features: np.ndarray, feature_names: list, df: pd.DataFrame,
-                 tokenizer, split: str, max_length: int = 768, cascaded: bool = False):
+                 tokenizer, split: str, max_length: int = 768, cascaded: bool = False,
+                 single_skill: str = None, soft_alpha: float = 0.2):
         assert split in ("train", "val", "test")
+        if single_skill is not None:
+            assert single_skill in SKILLS, f"single_skill must be one of {SKILLS}"
         mask = df["split"] == split
         self.df = df[mask].reset_index(drop=True)
         self.features = features[mask.values]
@@ -48,12 +56,13 @@ class MindfulnessLLMDataset(Dataset):
         self.max_length = max_length
         self.split = split
         self.cascaded = cascaded
+        self._soft_matrix = make_ordinal_soft(soft_alpha)
 
         # Expand: one entry per (session_idx, skill)
         self.index = [
             (sess_idx, skill)
             for sess_idx in range(len(self.df))
-            for skill in SKILLS
+            for skill in (SKILLS if single_skill is None else [single_skill])
         ]
 
     def __len__(self):
@@ -65,6 +74,14 @@ class MindfulnessLLMDataset(Dataset):
         return [
             int(self.df.iloc[sess_idx][LABEL_COL[skill]])
             for sess_idx, skill in self.index
+        ]
+
+    @property
+    def concentration_labels(self) -> list:
+        """Concentration label per example (by session). Used for session-level balanced sampler."""
+        return [
+            int(self.df.iloc[sess_idx][LABEL_COL["concentration"]])
+            for sess_idx, _ in self.index
         ]
 
     def __getitem__(self, idx):
@@ -117,7 +134,7 @@ class MindfulnessLLMDataset(Dataset):
             "labels":         torch.tensor(labels, dtype=torch.long),
             "skill":          skill,
             "true_label":     true_lbl,
-            "soft_label":     torch.tensor(ORDINAL_SOFT[true_lbl], dtype=torch.float),
+            "soft_label":     torch.tensor(self._soft_matrix[true_lbl], dtype=torch.float),
         }
 
 

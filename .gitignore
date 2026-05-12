@@ -24,29 +24,41 @@ env/
 sbir_meta_gyroscope_filtered.csv
 sbir_final/
 
-# ── Model weights & checkpoints ───────────────────────────────────────────
+# ── Experiment outputs (all model weights, caches, metrics, logs) ─────────
+# Blanket ignore the whole artifacts dir; nothing in there belongs in git.
+# Use `git add -f <path>` for the rare exception (e.g., a hand-edited summary).
+artifacts/
+
+# Per-file safety nets in case a checkpoint ends up outside artifacts/
 *.pt
 *.pth
 *.h5
 *.safetensors
 *.bin
-artifacts/llm_lora/best_model/
-artifacts/llm_lora_balanced_ordinal/best_model/
-artifacts/llm_lora_cascaded/best_model/
-artifacts/llm_lora_skill_specific/best_model/
-artifacts/llm_lora_per_skill/
-artifacts/llm_personalized/merged_global/
-artifacts/llm_personalized/user_adapters/
-
-# ── Large numpy / cache files ─────────────────────────────────────────────
+*.ckpt
 *.npz
-artifacts/sensor_cache_*.npz
+*.npy
+*.parquet
 
-# ── Training logs ─────────────────────────────────────────────────────────
-artifacts/*.log
-artifacts/**/*.log
+# JSONL data dumps (e.g., Anthropic batch outputs, Opus rationale corpora)
+*.jsonl
 
-# ── HuggingFace cache ─────────────────────────────────────────────────────
+# ── Training logs / streamed output ───────────────────────────────────────
+*.log
+slurm-*.out
+nohup.out
+
+# ── Claude Code / agent local state ───────────────────────────────────────
+# Keep .claude/settings.json tracked (team-shared), block per-user / ephemeral state.
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/conversations/
+.claude/cache/
+
+# ── Pip install typos (e.g. `pip install transformers ==4.43`) ────────────
+=*
+
+# ── HuggingFace + general caches ──────────────────────────────────────────
 .cache/
 ~/.cache/huggingface/
 
